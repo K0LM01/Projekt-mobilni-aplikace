@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Keyboard,
@@ -14,14 +14,29 @@ import { CalculationRecord, useSolar } from "../../../context/SolarContext";
 
 type Orientation = "portrait" | "landscape";
 
+function cleanLoadedTitle(rawTitle?: string): string {
+  if (!rawTitle) return "";
+  return rawTitle.replace(/\s*\((na výšku|na šířku)\)\s*$/i, "").trim();
+}
+
 export default function CalculatorScreen() {
-  const { panelParams, addToHistory } = useSolar();
+  const { panelParams, addToHistory, draftToLoad, clearDraftToLoad } =
+    useSolar();
 
   const [titleText, setTitleText] = useState("");
   const [roofHeightText, setRoofHeightText] = useState("6");
   const [roofWidthText, setRoofWidthText] = useState("10");
   const [selectedOrientation, setSelectedOrientation] =
     useState<Orientation>("portrait");
+
+  useEffect(() => {
+    if (!draftToLoad) return;
+
+    setRoofHeightText(String(draftToLoad.roofHeight));
+    setRoofWidthText(String(draftToLoad.roofWidth));
+    setTitleText(cleanLoadedTitle(draftToLoad.title));
+    clearDraftToLoad();
+  }, [draftToLoad, clearDraftToLoad]);
 
   const roofHeightM = Number(roofHeightText.replace(",", "."));
   const roofWidthM = Number(roofWidthText.replace(",", "."));
@@ -363,4 +378,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
-}); 
+});

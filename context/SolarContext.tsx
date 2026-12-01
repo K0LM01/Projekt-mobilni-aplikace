@@ -25,6 +25,13 @@ export interface CalculationRecord {
   panelParams: PanelParams;
 }
 
+export interface CalculatorDraft {
+  requestId: number;
+  title?: string;
+  roofHeight: number;
+  roofWidth: number;
+}
+
 interface SolarContextType {
   panelParams: PanelParams;
   setPanelParams: Dispatch<React.SetStateAction<PanelParams>>;
@@ -32,6 +39,9 @@ interface SolarContextType {
   addToHistory: (record: CalculationRecord) => Promise<void>;
   deleteFromHistory: (id: string) => Promise<void>;
   clearHistory: () => Promise<void>;
+  draftToLoad: CalculatorDraft | null;
+  loadRecordIntoCalculator: (record: CalculationRecord) => void;
+  clearDraftToLoad: () => void;
 }
 
 const HISTORYY_STORAGE_KEY = "@solar_history_v1";
@@ -48,6 +58,7 @@ const SolarContext = createContext<SolarContextType | undefined>(undefined);
 export function SolarProvider({ children }: { children: React.ReactNode }) {
   const [panelParams, setPanelParams] = useState<PanelParams>(DEFAULT_PANEL);
   const [history, setHistory] = useState<CalculationRecord[]>([]);
+  const [draftToLoad, setDraftToLoad] = useState<CalculatorDraft | null>(null);
 
   // Načtení historie při startu aplikace
   useEffect(() => {
@@ -96,6 +107,21 @@ export function SolarProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // Příprava parametrů panelu a střechy pro načtení do kalkulačky
+  const loadRecordIntoCalculator = (record: CalculationRecord) => {
+    setPanelParams({ ...record.panelParams });
+    setDraftToLoad({
+      requestId: Date.now(),
+      title: record.title,
+      roofHeight: record.roofHeight,
+      roofWidth: record.roofWidth,
+    });
+  };
+
+  const clearDraftToLoad = () => {
+    setDraftToLoad(null);
+  };
+
   return (
     <SolarContext.Provider
       value={{
@@ -105,6 +131,9 @@ export function SolarProvider({ children }: { children: React.ReactNode }) {
         addToHistory,
         deleteFromHistory,
         clearHistory,
+        draftToLoad,
+        loadRecordIntoCalculator,
+        clearDraftToLoad,
       }}
     >
       {children}

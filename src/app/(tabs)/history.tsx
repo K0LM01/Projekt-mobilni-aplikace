@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import {
   FlatList,
   StyleSheet,
@@ -8,7 +9,19 @@ import {
 import { CalculationRecord, useSolar } from "../../../context/SolarContext";
 
 export default function HistoryScreen() {
-  const { history, deleteFromHistory, clearHistory } = useSolar();
+  const router = useRouter();
+  const {
+    history,
+    deleteFromHistory,
+    clearHistory,
+    loadRecordIntoCalculator,
+  } = useSolar();
+
+  const totalHistoryWp = history.reduce(
+    (sum, item) => sum + item.totalPowerWp,
+    0,
+  );
+  const totalHistoryKw = Number((totalHistoryWp / 1000).toFixed(2));
 
   const handleDeleteOne = async (id: string) => {
     await deleteFromHistory(id);
@@ -18,15 +31,27 @@ export default function HistoryScreen() {
     await clearHistory();
   };
 
+  const handleLoadRecord = (item: CalculationRecord) => {
+    loadRecordIntoCalculator(item);
+    router.push("/(tabs)/calculator");
+  };
+
   const renderItem = ({ item }: { item: CalculationRecord }) => {
     const powerKw = Number((item.totalPowerWp / 1000).toFixed(2));
 
     return (
-      <View style={styles.card}>
+      <TouchableOpacity
+        style={styles.card}
+        activeOpacity={0.8}
+        onPress={() => handleLoadRecord(item)}
+      >
         <View style={styles.cardHeader}>
           <Text style={styles.title}>{item.title || "Výpočet střechy"}</Text>
           <TouchableOpacity
-            onPress={() => handleDeleteOne(item.id)}
+            onPress={(e) => {
+              e.stopPropagation();
+              handleDeleteOne(item.id);
+            }}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Text style={styles.deleteText}>Smazat</Text>
@@ -45,7 +70,9 @@ export default function HistoryScreen() {
           Panel: {item.panelParams.heightCm} × {item.panelParams.widthCm} cm (
           {item.panelParams.powerWp} Wp)
         </Text>
-      </View>
+
+        <Text style={styles.loadHint}>Klepnutím načteš do kalkulačky</Text>
+      </TouchableOpacity>
     );
   };
 
@@ -62,6 +89,15 @@ export default function HistoryScreen() {
           </TouchableOpacity>
         )}
       </View>
+
+      {history.length > 0 && (
+        <View style={styles.summaryBox}>
+          <Text style={styles.summaryLabel}>
+            Souhrn uložených návrhů ({history.length}):
+          </Text>
+          <Text style={styles.summaryValue}>{totalHistoryKw} kWp celkem</Text>
+        </View>
+      )}
 
       {history.length === 0 ? (
         <Text style={styles.emptyText}>
@@ -90,7 +126,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 12,
   },
   heading: {
     fontSize: 22,
@@ -101,6 +137,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: "#dc2626",
+  },
+  summaryBox: {
+    backgroundColor: "#fef3c7",
+    borderWidth: 1,
+    borderColor: "#fcd34d",
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 14,
+  },
+  summaryLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#92400e",
+  },
+  summaryValue: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#78350f",
+    marginTop: 2,
   },
   emptyText: {
     fontSize: 15,
@@ -151,5 +206,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#334155",
     marginTop: 2,
+  },
+  loadHint: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#d97706",
+    marginTop: 8,
   },
 });
