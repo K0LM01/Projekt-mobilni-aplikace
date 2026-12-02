@@ -11,6 +11,7 @@
       "icon": "./assets/images/Icon.png"
     },
     "android": {
+      "package": "cz.utb.fai.solarkalkulator",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/Icon.png",
         "backgroundColor": "#FEF3C7"
