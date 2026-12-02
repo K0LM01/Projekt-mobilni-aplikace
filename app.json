@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Projekt-mobilni-aplikace",
+    "name": "Solární kalkulačka",
     "slug": "Projekt-mobilni-aplikace",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,12 +8,12 @@
     "scheme": "projektmobilniaplikace",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/Icon.png"
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "package": "cz.utb.fai.solarkalkulator",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/Icon.png",
+        "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#FEF3C7"
       },
       "predictiveBackGestureEnabled": false
