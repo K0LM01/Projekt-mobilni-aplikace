@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { CalculationRecord, useSolar } from "../../../context/SolarContext";
 
 type Orientation = "portrait" | "landscape";
@@ -120,123 +121,127 @@ export default function CalculatorScreen() {
   };
 
   return (
-    <ScrollView
-      style={{ flex: 1 }}
-      contentContainerStyle={styles.container}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-    >
-      <Text style={styles.heading}>Výpočet pro střechu</Text>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        <Text style={styles.heading}>Výpočet pro střechu</Text>
 
-      <View style={styles.infoBox}>
-        <Text style={styles.infoTitle}>Aktuální panel (z Panel):</Text>
-        <Text style={styles.infoText}>
-          {panelParams.heightCm} × {panelParams.widthCm} cm |{" "}
-          {panelParams.powerWp} Wp
-        </Text>
-      </View>
-
-      <Text style={styles.label}>Název výpočtu (nepovinné)</Text>
-      <TextInput
-        style={styles.input}
-        value={titleText}
-        onChangeText={setTitleText}
-        placeholder="např. Jižní střecha nebo Garáž"
-      />
-
-      <Text style={styles.label}>Výška střechy (m)</Text>
-      <TextInput
-        style={styles.input}
-        value={roofHeightText}
-        onChangeText={setRoofHeightText}
-        keyboardType="numeric"
-        placeholder="např. 6"
-      />
-
-      <Text style={styles.label}>Šířka střechy (m)</Text>
-      <TextInput
-        style={styles.input}
-        value={roofWidthText}
-        onChangeText={setRoofWidthText}
-        keyboardType="numeric"
-        placeholder="např. 10"
-      />
-
-      <View style={styles.compareBox}>
-        <Text style={styles.compareTitle}>Porovnání orientace panelu</Text>
-        <Text style={styles.compareRow}>
-          Na výšku: <Text style={styles.bold}>{portraitCount} ks</Text> (
-          {portraitRows} × {portraitCols})
-        </Text>
-        <Text style={styles.compareRow}>
-          Na šířku (90°): <Text style={styles.bold}>{landscapeCount} ks</Text> (
-          {landscapeRows} × {landscapeCols})
-        </Text>
-        <Text style={styles.recommendation}>{recommendationText}</Text>
-
-        <View style={styles.switchRow}>
-          <TouchableOpacity
-            style={[
-              styles.switchButton,
-              selectedOrientation === "portrait" && styles.switchButtonActive,
-            ]}
-            onPress={() => setSelectedOrientation("portrait")}
-          >
-            <Text
-              style={[
-                styles.switchText,
-                selectedOrientation === "portrait" && styles.switchTextActive,
-              ]}
-            >
-              Použít na výšku
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.switchButton,
-              selectedOrientation === "landscape" && styles.switchButtonActive,
-            ]}
-            onPress={() => setSelectedOrientation("landscape")}
-          >
-            <Text
-              style={[
-                styles.switchText,
-                selectedOrientation === "landscape" && styles.switchTextActive,
-              ]}
-            >
-              Použít na šířku
-            </Text>
-          </TouchableOpacity>
+        <View style={styles.infoBox}>
+          <Text style={styles.infoTitle}>Aktuální panel (z Panel):</Text>
+          <Text style={styles.infoText}>
+            {panelParams.heightCm} × {panelParams.widthCm} cm |{" "}
+            {panelParams.powerWp} Wp
+          </Text>
         </View>
-      </View>
 
-      <View style={styles.resultBox}>
-        <Text style={styles.resultLabel}>
-          Vejde se panelů (
-          {selectedOrientation === "portrait" ? "na výšku" : "na šířku"}):
-        </Text>
-        <Text style={styles.resultValue}>
-          {panelCount} ks ({activeRows} řad × {activeCols} sloupců)
-        </Text>
+        <Text style={styles.label}>Název výpočtu (nepovinné)</Text>
+        <TextInput
+          style={styles.input}
+          value={titleText}
+          onChangeText={setTitleText}
+          placeholder="např. Jižní střecha nebo Garáž"
+        />
 
-        <Text style={[styles.resultLabel, { marginTop: 12 }]}>
-          Celkový výkon:
-        </Text>
-        <Text style={styles.resultValue}>{totalPowerKw} kWp</Text>
+        <Text style={styles.label}>Výška střechy (m)</Text>
+        <TextInput
+          style={styles.input}
+          value={roofHeightText}
+          onChangeText={setRoofHeightText}
+          keyboardType="numeric"
+          placeholder="např. 6"
+        />
 
-        <Text style={[styles.resultLabel, { marginTop: 12 }]}>
-          Odhad roční výroby (~1 000 kWh / kWp):
-        </Text>
-        <Text style={styles.resultValue}>
-          ~{estimatedYearlyKwh.toLocaleString("cs-CZ")} kWh / rok
-        </Text>
-      </View>
+        <Text style={styles.label}>Šířka střechy (m)</Text>
+        <TextInput
+          style={styles.input}
+          value={roofWidthText}
+          onChangeText={setRoofWidthText}
+          keyboardType="numeric"
+          placeholder="např. 10"
+        />
 
-      <TouchableOpacity style={styles.button} onPress={handleSaveToHistory}>
-        <Text style={styles.buttonText}>Uložit výpočet do historie</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        <View style={styles.compareBox}>
+          <Text style={styles.compareTitle}>Porovnání orientace panelu</Text>
+          <Text style={styles.compareRow}>
+            Na výšku: <Text style={styles.bold}>{portraitCount} ks</Text> (
+            {portraitRows} × {portraitCols})
+          </Text>
+          <Text style={styles.compareRow}>
+            Na šířku (90°): <Text style={styles.bold}>{landscapeCount} ks</Text>{" "}
+            ({landscapeRows} × {landscapeCols})
+          </Text>
+          <Text style={styles.recommendation}>{recommendationText}</Text>
+
+          <View style={styles.switchRow}>
+            <TouchableOpacity
+              style={[
+                styles.switchButton,
+                selectedOrientation === "portrait" && styles.switchButtonActive,
+              ]}
+              onPress={() => setSelectedOrientation("portrait")}
+            >
+              <Text
+                style={[
+                  styles.switchText,
+                  selectedOrientation === "portrait" && styles.switchTextActive,
+                ]}
+              >
+                Použít na výšku
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.switchButton,
+                selectedOrientation === "landscape" &&
+                  styles.switchButtonActive,
+              ]}
+              onPress={() => setSelectedOrientation("landscape")}
+            >
+              <Text
+                style={[
+                  styles.switchText,
+                  selectedOrientation === "landscape" &&
+                    styles.switchTextActive,
+                ]}
+              >
+                Použít na šířku
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.resultBox}>
+          <Text style={styles.resultLabel}>
+            Vejde se panelů (
+            {selectedOrientation === "portrait" ? "na výšku" : "na šířku"}):
+          </Text>
+          <Text style={styles.resultValue}>
+            {panelCount} ks ({activeRows} řad × {activeCols} sloupců)
+          </Text>
+
+          <Text style={[styles.resultLabel, { marginTop: 12 }]}>
+            Celkový výkon:
+          </Text>
+          <Text style={styles.resultValue}>{totalPowerKw} kWp</Text>
+
+          <Text style={[styles.resultLabel, { marginTop: 12 }]}>
+            Odhad roční výroby (~1 000 kWh / kWp):
+          </Text>
+          <Text style={styles.resultValue}>
+            ~{estimatedYearlyKwh.toLocaleString("cs-CZ")} kWh / rok
+          </Text>
+        </View>
+
+        <TouchableOpacity style={styles.button} onPress={handleSaveToHistory}>
+          <Text style={styles.buttonText}>Uložit výpočet do historie</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -368,5 +373,9 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#f8fafc",
   },
 });

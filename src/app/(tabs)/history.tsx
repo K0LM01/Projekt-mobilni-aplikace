@@ -6,16 +6,13 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { CalculationRecord, useSolar } from "../../../context/SolarContext";
 
 export default function HistoryScreen() {
   const router = useRouter();
-  const {
-    history,
-    deleteFromHistory,
-    clearHistory,
-    loadRecordIntoCalculator,
-  } = useSolar();
+  const { history, deleteFromHistory, clearHistory, loadRecordIntoCalculator } =
+    useSolar();
 
   const totalHistoryWp = history.reduce(
     (sum, item) => sum + item.totalPowerWp,
@@ -77,42 +74,44 @@ export default function HistoryScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.topBar}>
-        <Text style={styles.heading}>Historie výpočtů</Text>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <View style={styles.container}>
+        <View style={styles.topBar}>
+          <Text style={styles.heading}>Historie výpočtů</Text>
+          {history.length > 0 && (
+            <TouchableOpacity
+              onPress={handleClearAll}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Text style={styles.clearAllText}>Smazat vše</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
         {history.length > 0 && (
-          <TouchableOpacity
-            onPress={handleClearAll}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={styles.clearAllText}>Smazat vše</Text>
-          </TouchableOpacity>
+          <View style={styles.summaryBox}>
+            <Text style={styles.summaryLabel}>
+              Souhrn uložených návrhů ({history.length}):
+            </Text>
+            <Text style={styles.summaryValue}>{totalHistoryKw} kWp celkem</Text>
+          </View>
+        )}
+
+        {history.length === 0 ? (
+          <Text style={styles.emptyText}>
+            Zatím tu nemáš žádné uložené výpočty. Zadej střechu ve druhém tabu a
+            výpočet ulož.
+          </Text>
+        ) : (
+          <FlatList
+            data={history}
+            keyExtractor={(item) => item.id}
+            renderItem={renderItem}
+            contentContainerStyle={styles.listContent}
+          />
         )}
       </View>
-
-      {history.length > 0 && (
-        <View style={styles.summaryBox}>
-          <Text style={styles.summaryLabel}>
-            Souhrn uložených návrhů ({history.length}):
-          </Text>
-          <Text style={styles.summaryValue}>{totalHistoryKw} kWp celkem</Text>
-        </View>
-      )}
-
-      {history.length === 0 ? (
-        <Text style={styles.emptyText}>
-          Zatím tu nemáš žádné uložené výpočty. Zadej střechu ve druhém tabu a
-          výpočet ulož.
-        </Text>
-      ) : (
-        <FlatList
-          data={history}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.listContent}
-        />
-      )}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -212,5 +211,9 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#d97706",
     marginTop: 8,
+  },
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#f8fafc",
   },
 });

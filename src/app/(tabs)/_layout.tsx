@@ -3,11 +3,16 @@ import { Tabs } from "expo-router";
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ tabBarActiveTintColor: "#f59e0b" }}>
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: "#f59e0b",
+        headerShown: false,
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: "Panel",
+          title: "Rozměry panelu",
           tabBarIcon: ({ color, size }) => (
             <Ionicons
               name="sunny-outline"
@@ -20,7 +25,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="calculator"
         options={{
-          title: "Vypocet",
+          title: "Výpočet",
           tabBarIcon: ({ color, size }) => (
             <Ionicons
               name="home-outline"

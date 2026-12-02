@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { PanelParams, useSolar } from "../../../context/SolarContext";
 
 interface PanelPreset {
@@ -79,58 +80,60 @@ export default function PanelParamsScreen() {
   };
 
   return (
-    <Pressable style={{ flex: 1 }} onPress={Keyboard.dismiss}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text style={styles.heading}>Parametry solárního panelu</Text>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <Pressable style={{ flex: 1 }} onPress={Keyboard.dismiss}>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.heading}>Parametry solárního panelu</Text>
 
-        <Text style={styles.sectionLabel}>Rychlé předvolby</Text>
-        <View style={styles.presetsRow}>
-          {PRESETS.map((preset) => (
-            <TouchableOpacity
-              key={preset.label}
-              style={styles.presetButton}
-              onPress={() => applyPreset(preset)}
-            >
-              <Text style={styles.presetButtonText}>{preset.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+          <Text style={styles.sectionLabel}>Rychlé předvolby</Text>
+          <View style={styles.presetsRow}>
+            {PRESETS.map((preset) => (
+              <TouchableOpacity
+                key={preset.label}
+                style={styles.presetButton}
+                onPress={() => applyPreset(preset)}
+              >
+                <Text style={styles.presetButtonText}>{preset.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
 
-        <Text style={styles.label}>Výška panelu (cm)</Text>
-        <TextInput
-          style={styles.input}
-          value={heightText}
-          onChangeText={setHeightText}
-          keyboardType="numeric"
-          placeholder="např. 172"
-        />
+          <Text style={styles.label}>Výška panelu (cm)</Text>
+          <TextInput
+            style={styles.input}
+            value={heightText}
+            onChangeText={setHeightText}
+            keyboardType="numeric"
+            placeholder="např. 172"
+          />
 
-        <Text style={styles.label}>Šířka panelu (cm)</Text>
-        <TextInput
-          style={styles.input}
-          value={widthText}
-          onChangeText={setWidthText}
-          keyboardType="numeric"
-          placeholder="např. 113"
-        />
+          <Text style={styles.label}>Šířka panelu (cm)</Text>
+          <TextInput
+            style={styles.input}
+            value={widthText}
+            onChangeText={setWidthText}
+            keyboardType="numeric"
+            placeholder="např. 113"
+          />
 
-        <Text style={styles.label}>Výkon panelu (Wp)</Text>
-        <TextInput
-          style={styles.input}
-          value={powerText}
-          onChangeText={setPowerText}
-          keyboardType="numeric"
-          placeholder="např. 420"
-        />
+          <Text style={styles.label}>Výkon panelu (Wp)</Text>
+          <TextInput
+            style={styles.input}
+            value={powerText}
+            onChangeText={setPowerText}
+            keyboardType="numeric"
+            placeholder="např. 420"
+          />
 
-        <TouchableOpacity style={styles.button} onPress={handleSave}>
-          <Text style={styles.buttonText}>Uložit parametry panelu</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </Pressable>
+          <TouchableOpacity style={styles.button} onPress={handleSave}>
+            <Text style={styles.buttonText}>Uložit parametry panelu</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </Pressable>
+    </SafeAreaView>
   );
 }
 
@@ -198,5 +201,9 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#f8fafc",
   },
 });
